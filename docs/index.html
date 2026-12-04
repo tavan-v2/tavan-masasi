@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tavan Masası v2</title>
+<style>
+:root{--bg:#f3f5f2;--surf:#fff;--ink:#17221c;--mut:#5d6b63;--line:#d5ddd7;--ok:#17703f;--warn:#a65b00;--bad:#b3261e;--acc:#1d4d3a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#101814;--surf:#17211b;--ink:#e6efe9;--mut:#93a499;--line:#2b3a31;--ok:#59c88a;--warn:#e6a04a;--bad:#f0877f;--acc:#7fd1a6;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:18px 14px 48px}
+h1{font:600 24px/1.2 Georgia,serif;margin:0 0 2px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+.strip{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.box{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:130px}
+.box b{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.box span{font-size:18px;font-weight:600}
+.alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;border:1px solid var(--bad);color:var(--bad);background:var(--surf)}
+.note{padding:10px 14px;border-radius:8px;margin-bottom:12px;border:1px solid var(--warn);color:var(--warn);background:var(--surf)}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
+input,select{font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input:focus-visible,select:focus-visible{outline:2px solid var(--acc)}
+.wrap{overflow-x:auto;background:var(--surf);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+td input{width:92px}
+tr.dim td{opacity:.55}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:600;font-size:12px;border:1px solid currentColor;margin:0 4px 2px 0}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.foot{margin-top:18px;font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Tavan Masası v2</h1>
+<p class="sub" id="meta">Yükleniyor…</p>
+<div id="demo" class="note" hidden>Bu sayfa örnek (sentetik) veri gösteriyor. İlk gerçek tarama çalışınca yerini alır.</div>
+<div id="tenha" class="alert" hidden>Tenha gün: toplam tavan 5 veya altında. Kurala göre yarın işlem açma.</div>
+<div class="strip" id="strip"></div>
+<div class="ctl">
+  <label>Risk profili<select id="prof"><option value="A">A: SL −%5, çıkış 12:30</option><option value="B">B: SL −%8, çıkış 15:30</option></select></label>
+  <label>Sermaye (TL)<input id="cap" type="number" min="0" step="1000" value="100000"></label>
+</div>
+<div class="wrap"><table>
+<thead><tr><th>Sıra</th><th>Hisse</th><th>Dünkü kapanış</th><th>Skor</th><th>Geçmiş başarı</th><th>Hacim (20g, M TL)</th><th>Rozetler</th><th>09:55 eşleşme</th><th>Gap</th><th>Karar</th><th>Emir planı</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p class="foot">Skor: son 365 gün, yarı ömür 75 gün, Bayesian m=3. Başarı: ertesi gün açılıştan +%3 görme. Açılış kilidi günlük veriden tahmin edilir. Yatırım tavsiyesi değildir; geçmiş sonuçlar geleceği garanti etmez.</p>
+</main>
+<script>
+(function(){
+var D=null,KEY='tavan-v2-in',inp={};
+try{inp=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(inp))}catch(e){}}
+var f2=function(x){return x.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})};
+function tick(p){return p<20?0.01:p<50?0.02:p<100?0.05:p<250?0.1:p<500?0.25:p<1000?0.5:p<2500?1:2.5}
+function rt(p){var t=tick(p);return Math.round(p/t)*t}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var REG={green:['Yeşil','ok'],yellow:['Sarı','warn'],red:['Kırmızı','bad'],unknown:['Bilinmiyor','mut']};
+
+function plan(r,m,prof,capEach){
+  var g=(m/r.close-1)*100,sl=prof==='A'?5:8,ch=prof==='A'?'12:30':'15:30',o={g:g};
+  var lots=function(p){return capEach>0?(' · ~'+Math.floor(capEach/p)+' lot'):''};
+  var slTxt=function(p){return 'SL −%'+sl+': '+f2(rt(p*(1-sl/100)))+' · '+ch+'’de çık'};
+  if(g>=9.5){o.k='PAS GEÇ';o.c='bad';o.t='Doğrudan tavan açıyor.';return o}
+  if(r.lock&&g<5){o.k='PAS GEÇ';o.c='bad';o.t='Açılış kilidi kırılmış, yedeğe geç.';return o}
+  if(g<5){var tp=g<2?4:3;o.k='GİR (eşleşmeden)';o.c='ok';
+    o.t='Alış '+f2(m)+lots(m)+' · Kâr al +%'+tp+': '+f2(rt(m*(1+tp/100)))+(g<2?' (garanti +%3: '+f2(rt(m*1.03))+')':'')+' · '+slTxt(m);return o}
+  var a=m*0.97,b=m*0.96;o.k='EŞLEŞMEDEN GİRME';o.c='warn';
+  o.t='10:00–11:00 limit alış: '+f2(rt(a))+' (−%3, kâr al '+f2(rt(a*1.04))+') veya '+f2(rt(b))+' (−%4, kâr al '+f2(rt(b*1.05))+'). 11:00’de dolmazsa iptal. Bu grupta −%8 / 15:30 önerilir.';
+  return o}
+
+function render(){
+  var prof=document.getElementById('prof').value;
+  var cap=parseFloat(document.getElementById('cap').value)||0;
+  var half=(D.regime==='yellow'||D.regime==='red');
+  var each=(half?cap/2:cap)/2;
+  var tb=document.getElementById('rows');tb.innerHTML='';
+  if(!D.rows.length){tb.innerHTML='<tr><td colspan="11" class="mut">Bu tarihte tavan yapan hisse bulunamadı.</td></tr>';return}
+  D.rows.forEach(function(r){
+    var m=parseFloat(String(inp[r.ticker]||'').replace(',','.')),pl=m>0?plan(r,m,prof,r.rank&&r.rank<=2?each:0):null;
+    var b='';
+    if(r.rank&&r.rank<=2)b+='<span class="tag ok">Önerilen #'+r.rank+'</span>';
+    else if(r.rank)b+='<span class="tag mut">Yedek #'+r.rank+'</span>';
+    if(!r.liquid)b+='<span class="tag warn">Sığ</span>';
+    if(r.flagged)b+='<span class="tag bad">Takas/tek fiyat</span>';
+    if(r.lock)b+='<span class="tag bad">Açılış kilidi</span>';
+    if(r.streak>=3)b+='<span class="tag ok">'+r.streak+'. tavan</span>';else if(r.streak===2)b+='<span class="tag ok">2. tavan</span>';
+    var tr=document.createElement('tr');if(!r.rank||D.tenha)tr.className='dim';
+    tr.innerHTML='<td>'+(r.rank||'-')+'</td><td><b>'+esc(r.ticker)+'</b></td><td class="num">'+f2(r.close)+'</td><td class="num">'+r.score.toFixed(1)+'</td>'+
+      '<td class="num">'+(r.wr==null?'-':'%'+r.wr.toFixed(0))+' ('+r.n+')</td><td class="num">'+r.turnover_m.toLocaleString('tr-TR')+'</td><td>'+b+'</td>'+
+      '<td><input data-t="'+esc(r.ticker)+'" inputmode="decimal" value="'+esc(inp[r.ticker]||'')+'" aria-label="'+esc(r.ticker)+' 09:55 eşleşme fiyatı"></td>'+
+      '<td class="num">'+(pl?(pl.g>=0?'+':'')+pl.g.toFixed(2)+'%':'-')+'</td>'+
+      '<td>'+(pl?'<span class="tag '+pl.c+'">'+pl.k+'</span>':'<span class="mut">Fiyat bekleniyor</span>')+'</td><td>'+(pl?pl.t:'')+'</td>';
+    tb.appendChild(tr)})}
+
+function init(d){
+  D=d;
+  document.getElementById('meta').textContent='Veri tarihi '+d.data_date+' · üretildi '+d.generated+' (TSİ) · '+(d.scanned||'?')+' hisse tarandı';
+  document.getElementById('demo').hidden=!d.demo;
+  document.getElementById('tenha').hidden=!d.tenha;
+  var rg=REG[d.regime]||REG.unknown;
+  document.getElementById('strip').innerHTML=
+   '<div class="box"><b>Toplam tavan</b><span>'+d.total_tavan+'</span></div>'+
+   '<div class="box"><b>Likit aday</b><span>'+d.liquid_count+'</span></div>'+
+   '<div class="box"><b>Piyasa baz oranı</b><span>%'+d.base_rate.toFixed(1)+'</span></div>'+
+   '<div class="box"><b>XU100 rejimi</b><span class="'+rg[1]+'">'+rg[0]+'</span></div>';
+  render()}
+
+document.getElementById('prof').onchange=render;
+document.getElementById('cap').oninput=render;
+document.getElementById('rows').addEventListener('change',function(e){
+  var t=e.target.getAttribute('data-t');if(!t)return;inp[t]=e.target.value;save();render()});
+fetch('data.json?'+Date.now()).then(function(r){return r.json()}).then(init).catch(function(){
+  document.getElementById('meta').textContent='data.json okunamadı. Önce taramayı çalıştırın.'});
+})();
+</script>
+</body>
+</html>
