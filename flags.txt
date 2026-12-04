@@ -1,0 +1,2 @@
+# Brut Takas / Tek Fiyat / VBTS tedbirli hisseler (elle guncelleyin).
+# Buradaki hisseler onerilerden cikarilir ve kirmizi isaretlenir. Satir basina bir kod.

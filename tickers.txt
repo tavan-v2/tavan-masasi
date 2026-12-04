@@ -1,0 +1,16 @@
+# Her satira bir hisse kodu (.IS yazma). '#' ile baslayan satirlar yoksayilir.
+# Bu kisa liste ORNEKTIR. Tam listeyi (yaklasik 600 hisse) mevcut panelin
+# "2023-2026 (627 Hisse)" sekmesinden Excel olarak indirip buraya yapistirin.
+THYAO
+ASELS
+EREGL
+KRDMD
+SISE
+TUPRS
+BIMAS
+AKBNK
+GARAN
+KOZAL
+PGSUS
+SASA
+HEKTS
