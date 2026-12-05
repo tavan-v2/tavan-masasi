@@ -65,6 +65,50 @@ def events(df, last_date):
         ev.append((0.5 ** (age / HL), 1.0 if h[i + 1] >= o[i + 1] * 1.03 else 0.0))
     return ev
 
+def history(df, last_date):
+    """Son 1 yildaki her tavan olayi: ertesi gun acilis, gun ici max, gun sonu ve sonuc."""
+    tv, _ = tavan_flags(df)
+    o, h, c = df["Open"].values, df["High"].values, df["Close"].values
+    idx = df.index
+    out = []
+    for i in np.where(tv)[0]:
+        if i + 1 >= len(df):
+            continue
+        age = (last_date - idx[i + 1]).days
+        if age < 0 or age > LOOKBACK_DAYS:
+            continue
+        gap = (o[i + 1] / c[i] - 1) * 100
+        out.append(dict(
+            d=idx[i].strftime("%Y-%m-%d"), n=idx[i + 1].strftime("%Y-%m-%d"), age=int(age),
+            tc=round(float(c[i]), 2), o=round(float(o[i + 1]), 2),
+            h=round(float(h[i + 1]), 2), c=round(float(c[i + 1]), 2),
+            gap=round(float(gap), 2),
+            hp=round(float((h[i + 1] / o[i + 1] - 1) * 100), 2),
+            cp=round(float((c[i + 1] / o[i + 1] - 1) * 100), 2),
+            ok=bool(h[i + 1] >= o[i + 1] * 1.03), skip=bool(gap >= GAP_LIMIT),
+            w=int(round(0.5 ** (age / HL) * 100))))
+    out.sort(key=lambda e: e["n"], reverse=True)
+    return out
+
+def summarize(hist, base):
+    """Duz pencere ozetleri ve skor dokumu."""
+    st = {}
+    for key, win in (("w60", 60), ("w180", 180), ("w365", 365)):
+        el = [e for e in hist if not e["skip"] and e["age"] <= win]
+        st[key] = dict(win=sum(e["ok"] for e in el), tot=len(el),
+                       acan=sum(1 for e in hist if e["skip"] and e["age"] <= win),
+                       avgmax=round(float(np.mean([e["hp"] for e in el])), 1) if el else None)
+    el = [e for e in hist if not e["skip"]]
+    def sc(hl):
+        w = [0.5 ** (e["age"] / hl) for e in el]
+        s_ = sum(wi * (1.0 if e["ok"] else 0.0) for wi, e in zip(w, el))
+        return round((s_ + M * base) / (sum(w) + M) * 100, 1)
+    sw = sum(0.5 ** (e["age"] / HL) for e in el)
+    ss = sum(0.5 ** (e["age"] / HL) for e in el if e["ok"])
+    st["calc"] = dict(ss=round(ss, 4), sw=round(sw, 4), base=round(base * 100, 3), m=M,
+                      hl60=sc(60), hl120=sc(120))
+    return st
+
 def regime(xu):
     if xu is None or len(xu) < 50:
         return "unknown"
@@ -106,7 +150,8 @@ def build(frames, flagged, xu=None):
             else: break
         o, l, c = df["Open"].iloc[-1], df["Low"].iloc[-1], df["Close"].iloc[-1]
         lock = bool(o >= c * 0.998 and l >= c * 0.998)
-        rows.append(dict(ticker=t, close=round(float(c), 2), pct=round(float(pct[-1]), 2),
+        hist = history(df, data_date)
+        rows.append(dict(ticker=t, hist=hist, stats=summarize(hist, base), close=round(float(c), 2), pct=round(float(pct[-1]), 2),
                          score=round(score * 100, 1), n=n,
                          wr=None if wr is None else round(wr * 100, 1),
                          turnover_m=round(turnover / 1e6, 1), liquid=turnover >= MIN_TURNOVER,
