@@ -1,6 +1,6 @@
 {
  "data_date": "2026-12-04",
- "generated": "2026-12-05 20:19",
+ "generated": "2026-12-05 20:21",
  "total_tavan": 15,
  "liquid_count": 7,
  "tenha": false,
@@ -2956,7 +2956,7 @@
    },
    "close": 28.84,
    "pct": 9.99,
-   "score": 58.6,
+   "score": 58.7,
    "n": 4,
    "wr": 25.0,
    "turnover_m": 6.3,
@@ -4298,5 +4298,5 @@
    "rank": null
   }
  ],
- "scanned": 583
+ "scanned": 584
 }
