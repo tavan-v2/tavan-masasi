@@ -3,119 +3,283 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tavan Masası v2</title>
+<title>BIST Tavan Momentum Masası v2</title>
 <style>
-:root{--bg:#f3f5f2;--surf:#fff;--ink:#17221c;--mut:#5d6b63;--line:#d5ddd7;--ok:#17703f;--warn:#a65b00;--bad:#b3261e;--acc:#1d4d3a;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#101814;--surf:#17211b;--ink:#e6efe9;--mut:#93a499;--line:#2b3a31;--ok:#59c88a;--warn:#e6a04a;--bad:#f0877f;--acc:#7fd1a6;color-scheme:dark}}
+:root{--bg:#060b16;--p1:#0d1730;--p2:#101c3a;--ln:#1d2c4f;--ink:#e7edf9;--mut:#8b9bbd;--cy:#38bdf8;--gr:#34d399;--rd:#f87171;--am:#fbbf24;--vi:#a78bfa;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1080px;margin:0 auto;padding:18px 14px 48px}
-h1{font:600 24px/1.2 Georgia,serif;margin:0 0 2px}
-.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
-.strip{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-.box{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:130px}
-.box b{display:block;font-size:12px;font-weight:500;color:var(--mut)}
-.box span{font-size:18px;font-weight:600}
-.alert{padding:10px 14px;border-radius:8px;margin-bottom:12px;border:1px solid var(--bad);color:var(--bad);background:var(--surf)}
-.note{padding:10px 14px;border-radius:8px;margin-bottom:12px;border:1px solid var(--warn);color:var(--warn);background:var(--surf)}
-.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}
-label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
-input,select{font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
-input:focus-visible,select:focus-visible{outline:2px solid var(--acc)}
-.wrap{overflow-x:auto;background:var(--surf);border:1px solid var(--line);border-radius:8px}
-table{border-collapse:collapse;width:100%;min-width:900px}
-th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
-th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
-td input{width:92px}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+background:radial-gradient(1100px 520px at 12% -8%,rgba(56,189,248,.14),transparent 60%),radial-gradient(900px 480px at 100% 0,rgba(167,139,250,.12),transparent 55%),var(--bg);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(120,150,210,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,150,210,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(#000,transparent 70%);-webkit-mask-image:linear-gradient(#000,transparent 70%)}
+main{position:relative;max-width:1320px;margin:0 auto;padding:16px 14px 60px}
+.card{background:linear-gradient(180deg,var(--p2),var(--p1));border:1px solid var(--ln);border-radius:12px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 18px;margin-bottom:12px}
+h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.2px}
+.sub{color:var(--mut);font-size:12px;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.cy{color:var(--cy)}.gr{color:var(--gr)}.rd{color:var(--rd)}.am{color:var(--am)}.vi{color:var(--vi)}.mu{color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding:12px 18px;margin-bottom:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mut);font-weight:600}
+input,select{font:inherit;font-size:13px;color:var(--ink);background:#0a1226;border:1px solid var(--ln);border-radius:8px;padding:7px 10px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);margin:0 2px 14px;overflow-x:auto}
+.tab{background:none;border:0;color:var(--mut);font:600 13px inherit;font-family:inherit;padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--cy);border-bottom-color:var(--cy)}
+.banner{padding:12px 16px;margin-bottom:12px;border-radius:12px;border:1px solid;font-size:13px}
+.banner.red{border-color:#7f2d3a;background:linear-gradient(180deg,#2a1220,#1d0e1a);color:#fecaca}
+.banner.yellow{border-color:#7a5b16;background:linear-gradient(180deg,#2a2210,#1c170c);color:#fde68a}
+.banner.green{border-color:#1f6b52;background:linear-gradient(180deg,#0f2a24,#0b1d1a);color:#a7f3d0}
+.banner.gray{border-color:var(--ln);background:var(--p1);color:var(--mut)}
+.banner b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px}
+.stat{padding:12px 16px}
+.stat small{display:block;color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.3px}
+.stat .v{font-size:24px;font-weight:700;line-height:1.25;margin-top:2px}
+.stat .s{color:var(--mut);font-size:11.5px}
+.tw{overflow-x:auto}
+.sect{padding:14px 18px 6px}
+.sect h2{margin:0 0 2px;font-size:15px}
+.sect p{margin:0 0 10px;color:var(--mut);font-size:12px}
+table{border-collapse:collapse;width:100%;min-width:1180px}
+th{font-size:10.5px;letter-spacing:.4px;color:var(--mut);text-align:left;padding:9px 10px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);white-space:nowrap;font-weight:700;background:rgba(8,14,30,.5)}
+td{padding:9px 10px;border-bottom:1px solid #15213d;vertical-align:middle;font-size:13px}
+tr.top td{background:rgba(52,211,153,.055)}
+tr.bad td{background:rgba(248,113,113,.07)}
 tr.dim td{opacity:.55}
-.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:600;font-size:12px;border:1px solid currentColor;margin:0 4px 2px 0}
-.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mut{color:var(--mut)}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.foot{margin-top:18px;font-size:12px;color:var(--mut)}
+.tk{font-weight:700;font-size:14px}
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:5px;margin:2px 4px 0 0;border:1px solid currentColor;white-space:nowrap}
+.m{width:96px;text-align:right;border-color:#7a5b16;color:var(--am);font-weight:600}
+.m::placeholder{color:#8a7a45}
+.plan{font-size:12.5px;min-width:260px;max-width:380px}
+.tag{font-weight:700;font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid currentColor;display:inline-block;margin-bottom:2px}
+.btn{font:600 12px inherit;font-family:inherit;cursor:pointer;color:var(--gr);background:rgba(52,211,153,.1);border:1px solid #1f6b52;border-radius:8px;padding:5px 11px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.sec{color:var(--cy);background:rgba(56,189,248,.08);border-color:#1e5a78}
+.btn.dg{color:var(--rd);background:rgba(248,113,113,.08);border-color:#7f2d3a}
+.foldbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px}
+.pane[hidden]{display:none}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.rule{padding:16px 18px}
+.rule h3{margin:0 0 8px;font-size:14px}
+.rule ul{margin:0;padding-left:18px;color:#cdd8ee;font-size:13px}
+.rule li{margin:3px 0}
+.foot{margin-top:18px;color:var(--mut);font-size:11.5px}
+@media (max-width:640px){main{padding:10px 8px 50px}.stat .v{font-size:20px}}
 </style>
 </head>
 <body>
 <main>
-<h1>Tavan Masası v2</h1>
-<p class="sub" id="meta">Yükleniyor…</p>
-<div id="demo" class="note" hidden>Bu sayfa örnek (sentetik) veri gösteriyor. İlk gerçek tarama çalışınca yerini alır.</div>
-<div id="tenha" class="alert" hidden>Tenha gün: toplam tavan 5 veya altında. Kurala göre yarın işlem açma.</div>
-<div class="strip" id="strip"></div>
-<div class="ctl">
-  <label>Risk profili<select id="prof"><option value="A">A: SL −%5, çıkış 12:30</option><option value="B">B: SL −%8, çıkış 15:30</option></select></label>
-  <label>Sermaye (TL)<input id="cap" type="number" min="0" step="1000" value="100000"></label>
+<header class="card head">
+  <div>
+    <h1>BIST Tavan Momentum Masası <span class="cy">v2</span></h1>
+    <div class="sub" id="meta">Yükleniyor…</div>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<section class="card ctl">
+  <label>TOPLAM SERMAYE (TL)<input id="cap" type="number" min="0" step="1000" value="100000"></label>
+  <label>POZİSYON BÖLÜŞÜMÜ<select id="split"><option value="2">İlk 2 hisseye %50 – %50</option><option value="1">Tek hisseye %100</option></select></label>
+  <label>VARSAYILAN STOP-LOSS<select id="prof"><option value="A">−%5 sıkı (çıkış 12:30)</option><option value="B">−%8 geniş (çıkış 15:30)</option></select></label>
+  <label>KOMİSYON + KAYMA (bps, gidiş-dönüş)<input id="bps" type="number" min="0" step="1" value="20"></label>
+</section>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-p="cand">Günlük Adaylar &amp; 09:55 Planı</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="jour">İşlem Günlüğüm</button>
+  <button class="tab" role="tab" aria-selected="false" data-p="rule">Strateji Kuralları</button>
 </div>
-<div class="wrap"><table>
-<thead><tr><th>Sıra</th><th>Hisse</th><th>Dünkü kapanış</th><th>Skor</th><th>Geçmiş başarı</th><th>Hacim (20g, M TL)</th><th>Rozetler</th><th>09:55 eşleşme</th><th>Gap</th><th>Karar</th><th>Emir planı</th></tr></thead>
-<tbody id="rows"></tbody></table></div>
-<p class="foot">Skor: son 365 gün, yarı ömür 75 gün, Bayesian m=3. Başarı: ertesi gün açılıştan +%3 görme. Açılış kilidi günlük veriden tahmin edilir. Yatırım tavsiyesi değildir; geçmiş sonuçlar geleceği garanti etmez.</p>
+
+<div id="demo" class="banner gray" hidden>Bu sayfa örnek veri gösteriyor. İlk gerçek tarama çalışınca yerini alır.</div>
+<div id="regime"></div>
+<div id="tenha" class="banner red" hidden><b>Tenha gün:</b> toplam tavan 5 veya altında. Kurala göre yarın işlem açma.</div>
+
+<section class="pane" id="p-cand">
+  <div class="stats" id="stats"></div>
+  <div class="card">
+    <div class="sect"><h2>Ana Liste: Likit Adaylar</h2><p>Hisse sırası skora göredir. Sarı kutuya 09:55 teorik eşleşme fiyatını yaz; karar, emir fiyatları, stop ve lot otomatik hesaplanır. “Gir” ile işlemi günlüğe kaydedersin.</p></div>
+    <div class="tw"><table>
+      <thead><tr><th>SIRA</th><th>SEMBOL</th><th>KAPANIŞ</th><th>SERİ</th><th>20G HACİM</th><th>1Y +%3 / ALIN</th><th>SKOR</th><th>MAX AÇILIŞ</th><th>09:55 EŞLEŞME</th><th>GAP %</th><th>KARAR &amp; EMİR PLANI</th><th>GİRİŞ / TP</th><th>SL</th><th>LOT</th><th>GÜNLÜK</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="foldbar"><div><b>Sığ Adaylar: Hacim Filtresi Dışı</b><div class="sub">20 günlük ortalama hacmi 50 milyon TL altındaki tavan hisseleri. Bilgi amaçlıdır.</div></div><button class="btn sec" id="shTog">Göster / Gizle</button></div>
+    <div class="tw" id="shWrap" hidden><table><thead><tr><th>SEMBOL</th><th>KAPANIŞ</th><th>20G HACİM (M TL)</th><th>1Y BAŞARI</th><th>SKOR</th><th>NOT</th></tr></thead><tbody id="shRows"></tbody></table></div>
+  </div>
+</section>
+
+<section class="pane" id="p-jour" hidden>
+  <div class="stats" id="jstats"></div>
+  <div class="card">
+    <div class="sect"><h2>İşlem Günlüğüm</h2><p>Kayıtlar yalnızca bu tarayıcıda saklanır. Çıkış fiyatını yaz; net getiri komisyon ve kayma düşülerek hesaplanır.</p></div>
+    <div class="tw"><table style="min-width:900px">
+      <thead><tr><th>TARİH</th><th>HİSSE</th><th>GİRİŞ</th><th>LOT</th><th>TP</th><th>SL</th><th>ÇIKIŞ FİYATI</th><th>NET %</th><th>NET TL</th><th></th></tr></thead>
+      <tbody id="jrows"></tbody></table></div>
+  </div>
+</section>
+
+<section class="pane" id="p-rule" hidden>
+  <div class="grid2">
+    <div class="card rule"><h3>09:55 karar matrisi</h3><ul>
+      <li><b>Gap &lt; %2:</b> eşleşmeden gir, kâr al +%4 (garanti +%3).</li>
+      <li><b>%2 – %5:</b> eşleşmeden gir, kâr al kesinlikle +%3.</li>
+      <li><b>%5 – %9,5:</b> eşleşmeden girme. 10:00–11:00 arası açılıştan −%3 (TP +%4) veya −%4 (TP +%5) limit alış koy; 11:00’de dolmazsa iptal et.</li>
+      <li><b>Gap ≥ %9,5:</b> pas geç, tavan açıyor.</li></ul></div>
+    <div class="card rule"><h3>Risk profilleri</h3><ul>
+      <li><b>Profil A:</b> SL −%5, saat çıkışı 12:30. Daha sakin kasa eğrisi.</li>
+      <li><b>Profil B:</b> SL −%8, saat çıkışı 15:30. Biraz daha geniş dalgalanma.</li>
+      <li>−%3 ve −%4 stop tuzak bölgesidir, kaçın.</li>
+      <li>Ertesi güne hisse taşıma.</li></ul></div>
+    <div class="card rule"><h3>Günlük akış</h3><ul>
+      <li><b>Akşam:</b> tenha gün ve rejim kontrolü, ilk 2 aday ve yedekleri not al.</li>
+      <li><b>09:53–09:55:</b> teorik eşleşmeyi oku, sarı kutuya yaz.</li>
+      <li><b>10:00:</b> alış dolduğu an TP limit satışını gir, SL alarmını kur.</li>
+      <li><b>12:30 / 15:30:</b> TP ve SL gelmediyse pozisyonu kapat.</li></ul></div>
+    <div class="card rule"><h3>Elenen tuzaklar</h3><ul>
+      <li>Parçalı giriş, 10:05 yeşil mum onayı, −%3/−%4 dar stop.</li>
+      <li>Manuel breakeven, 10:30 çok erken çıkış.</li>
+      <li>Kapanışa kadar bekleme veya ertesi güne taşıma.</li>
+      <li>+%5..+%9,5 açan hisseye doğrudan eşleşmeden girmek.</li></ul></div>
+    <div class="card rule"><h3>Durdurma alarmları</h3><ul>
+      <li>Günlük +%10 tavan marjı veya açılış eşleşme kuralları kökten değişirse.</li>
+      <li>Son 40–50 gerçek işlemde +%3 başarı oranı kalıcı olarak %55’in altına inerse.</li>
+      <li>Kurallara uyduğun hâlde 40 işlemde kendi net ortalaman %0’ın altında kalırsa.</li></ul></div>
+    <div class="card rule"><h3>Bu panelin sınırları</h3><ul>
+      <li>Veri Yahoo Finance günlük mumlarıdır; tavan ve açılış kilidi günlük veriden tahmin edilir.</li>
+      <li>Takas, tek fiyat ve VBTS tedbirleri otomatik gelmez, <code>flags.txt</code> dosyasından okunur.</li>
+      <li>Geçmiş sonuçlar geleceği garanti etmez. Yatırım tavsiyesi değildir.</li></ul></div>
+  </div>
+</section>
+
+<p class="foot">Skor: son 365 gün, üstel zaman ağırlığı (yarı ömür 75 gün), Bayesian m=3. Başarı: ertesi gün açılıştan +%3 görme. Yatırım tavsiyesi değildir.</p>
 </main>
+
 <script>
 (function(){
-var D=null,KEY='tavan-v2-in',inp={};
-try{inp=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(inp))}catch(e){}}
-var f2=function(x){return x.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})};
+"use strict";
+var D=null,IN={},J=[],KI="tavan-v2-in",KJ="tavan-v2-j";
+try{IN=JSON.parse(localStorage.getItem(KI)||"{}")}catch(e){}
+try{J=JSON.parse(localStorage.getItem(KJ)||"[]")}catch(e){}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var f2=function(x){return x.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})};
+var f1=function(x){return x.toLocaleString("tr-TR",{minimumFractionDigits:1,maximumFractionDigits:1})};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function tick(p){return p<20?0.01:p<50?0.02:p<100?0.05:p<250?0.1:p<500?0.25:p<1000?0.5:p<2500?1:2.5}
 function rt(p){var t=tick(p);return Math.round(p/t)*t}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-var REG={green:['Yeşil','ok'],yellow:['Sarı','warn'],red:['Kırmızı','bad'],unknown:['Bilinmiyor','mut']};
+function pn(v){return parseFloat(String(v==null?"":v).replace(",","."))}
+var REG={green:["Alıcılı / Sağlıklı","gr","green","BIST100 trendi sağlıklı: <b>tam tutar</b> kullanılabilir."],
+ yellow:["Kararsız","am","yellow","<b>Dikkat:</b> yarım pozisyon kullan ve −%5 SL’yi tercih et."],
+ red:["Satıcılı / Zayıf","rd","red","<b>Yüksek dikkat:</b> yarım pozisyon ve mutlaka −%5 sıkı SL; yalnızca en yüksek skorlu liderler."],
+ unknown:["Bilinmiyor","mu","gray","XU100 rejimi hesaplanamadı."]};
 
-function plan(r,m,prof,capEach){
-  var g=(m/r.close-1)*100,sl=prof==='A'?5:8,ch=prof==='A'?'12:30':'15:30',o={g:g};
-  var lots=function(p){return capEach>0?(' · ~'+Math.floor(capEach/p)+' lot'):''};
-  var slTxt=function(p){return 'SL −%'+sl+': '+f2(rt(p*(1-sl/100)))+' · '+ch+'’de çık'};
-  if(g>=9.5){o.k='PAS GEÇ';o.c='bad';o.t='Doğrudan tavan açıyor.';return o}
-  if(r.lock&&g<5){o.k='PAS GEÇ';o.c='bad';o.t='Açılış kilidi kırılmış, yedeğe geç.';return o}
-  if(g<5){var tp=g<2?4:3;o.k='GİR (eşleşmeden)';o.c='ok';
-    o.t='Alış '+f2(m)+lots(m)+' · Kâr al +%'+tp+': '+f2(rt(m*(1+tp/100)))+(g<2?' (garanti +%3: '+f2(rt(m*1.03))+')':'')+' · '+slTxt(m);return o}
-  var a=m*0.97,b=m*0.96;o.k='EŞLEŞMEDEN GİRME';o.c='warn';
-  o.t='10:00–11:00 limit alış: '+f2(rt(a))+' (−%3, kâr al '+f2(rt(a*1.04))+') veya '+f2(rt(b))+' (−%4, kâr al '+f2(rt(b*1.05))+'). 11:00’de dolmazsa iptal. Bu grupta −%8 / 15:30 önerilir.';
+function plan(r,m,prof,each){
+  var g=(m/r.close-1)*100,sl=prof==="A"?5:8,ch=prof==="A"?"12:30":"15:30",o={g:g,entry:null,tp:null,sl:null,lot:null};
+  function slp(p){return rt(p*(1-sl/100))}
+  if(g>=9.5){o.k="PAS GEÇ";o.c="rd";o.t="Doğrudan tavan açıyor.";return o}
+  if(r.lock&&g<5){o.k="PAS GEÇ";o.c="rd";o.t="Açılış kilidi kırılmış, yedeğe geç.";return o}
+  if(g<5){
+    var tpp=g<2?4:3;
+    o.k="EŞLEŞMEDEN GİR";o.c="gr";o.entry=rt(m);o.tp=rt(m*(1+tpp/100));o.sl=slp(m);
+    o.lot=each>0?Math.floor(each/m):null;
+    o.t="Kâr al +%"+tpp+(g<2?" (garanti +%3: "+f2(rt(m*1.03))+")":"")+". Zaman çıkışı "+ch+".";
+    return o}
+  var a=rt(m*0.97),b=rt(m*0.96);
+  o.k="EŞLEŞMEDEN GİRME";o.c="am";o.entry=a;o.tp=rt(a*1.04);o.sl=slp(a);o.lot=each>0?Math.floor(each/a):null;
+  o.t="10:00–11:00 limit alış: <b>"+f2(a)+"</b> (−%3, kâr al "+f2(rt(a*1.04))+") veya <b>"+f2(b)+"</b> (−%4, kâr al "+f2(rt(b*1.05))+"). 11:00’de dolmazsa iptal. Bu grupta −%8 / 15:30 önerilir.";
   return o}
 
+function renderChips(){
+  var flagged=D.rows.filter(function(r){return r.flagged}).length,rg=REG[D.regime]||REG.unknown;
+  $("chips").innerHTML='<span class="chip cy">T Günü: '+esc(D.data_date)+'</span><span class="chip gr">Likit: '+D.liquid_count+'</span><span class="chip am">Sığ: '+(D.total_tavan-D.liquid_count)+'</span><span class="chip '+rg[1]+'">'+rg[0]+'</span><span class="chip rd">Takas/VBTS: '+flagged+'</span><span class="chip vi">Oto: 18:40 TSİ</span>';
+  $("meta").textContent="Son 365 gün üstel ağırlıklı (HL=75g) + Bayesian (m=3) · Yahoo Finance günlük verisi · "+(D.scanned||"?")+" hisse tarandı · üretildi "+D.generated+" (TSİ)"}
+
+function renderRegime(){
+  var rg=REG[D.regime]||REG.unknown;
+  $("regime").innerHTML='<div class="banner '+rg[2]+'"><b>BIST100 piyasa rejimi ('+esc(D.data_date)+'): '+rg[0]+'.</b> '+rg[3]+'</div>';
+  $("demo").hidden=!D.demo;$("tenha").hidden=!D.tenha}
+
+function renderStats(){
+  var top=D.rows.filter(function(r){return r.rank}).slice(0,2);
+  function box(r,n){return r?'<div class="card stat"><small>★ #'+n+' TEMİZ ADAY</small><div class="v '+(n===1?"gr":"cy")+'">'+esc(r.ticker)+'</div><div class="s">Skor %'+f1(r.score)+' · '+f1(r.turnover_m)+' M TL</div></div>':'<div class="card stat"><small>#'+n+' TEMİZ ADAY</small><div class="v mu">-</div><div class="s">Aday yok</div></div>'}
+  $("stats").innerHTML='<div class="card stat"><small>TARAMA T GÜNÜ</small><div class="v">'+esc(D.data_date)+'</div><div class="s">Otomatik 18:40 TSİ</div></div>'+
+   '<div class="card stat"><small>TOPLAM TAVAN / LİKİT</small><div class="v">'+D.total_tavan+' / <span class="gr">'+D.liquid_count+'</span></div><div class="s">Min ≥ 50M TL hacim</div></div>'+
+   box(top[0],1)+box(top[1],2)+
+   '<div class="card stat"><small>1Y PİYASA BAZ ORANI</small><div class="v">%'+f2(D.base_rate)+'</div><div class="s">Üstel ağırlıklı, HL=75g</div></div>'}
+
 function render(){
-  var prof=document.getElementById('prof').value;
-  var cap=parseFloat(document.getElementById('cap').value)||0;
-  var half=(D.regime==='yellow'||D.regime==='red');
-  var each=(half?cap/2:cap)/2;
-  var tb=document.getElementById('rows');tb.innerHTML='';
-  if(!D.rows.length){tb.innerHTML='<tr><td colspan="11" class="mut">Bu tarihte tavan yapan hisse bulunamadı.</td></tr>';return}
-  D.rows.forEach(function(r){
-    var m=parseFloat(String(inp[r.ticker]||'').replace(',','.')),pl=m>0?plan(r,m,prof,r.rank&&r.rank<=2?each:0):null;
-    var b='';
-    if(r.rank&&r.rank<=2)b+='<span class="tag ok">Önerilen #'+r.rank+'</span>';
-    else if(r.rank)b+='<span class="tag mut">Yedek #'+r.rank+'</span>';
-    if(!r.liquid)b+='<span class="tag warn">Sığ</span>';
-    if(r.flagged)b+='<span class="tag bad">Takas/tek fiyat</span>';
-    if(r.lock)b+='<span class="tag bad">Açılış kilidi</span>';
-    if(r.streak>=3)b+='<span class="tag ok">'+r.streak+'. tavan</span>';else if(r.streak===2)b+='<span class="tag ok">2. tavan</span>';
-    var tr=document.createElement('tr');if(!r.rank||D.tenha)tr.className='dim';
-    tr.innerHTML='<td>'+(r.rank||'-')+'</td><td><b>'+esc(r.ticker)+'</b></td><td class="num">'+f2(r.close)+'</td><td class="num">'+r.score.toFixed(1)+'</td>'+
-      '<td class="num">'+(r.wr==null?'-':'%'+r.wr.toFixed(0))+' ('+r.n+')</td><td class="num">'+r.turnover_m.toLocaleString('tr-TR')+'</td><td>'+b+'</td>'+
-      '<td><input data-t="'+esc(r.ticker)+'" inputmode="decimal" value="'+esc(inp[r.ticker]||'')+'" aria-label="'+esc(r.ticker)+' 09:55 eşleşme fiyatı"></td>'+
-      '<td class="num">'+(pl?(pl.g>=0?'+':'')+pl.g.toFixed(2)+'%':'-')+'</td>'+
-      '<td>'+(pl?'<span class="tag '+pl.c+'">'+pl.k+'</span>':'<span class="mut">Fiyat bekleniyor</span>')+'</td><td>'+(pl?pl.t:'')+'</td>';
-    tb.appendChild(tr)})}
+  var prof=$("prof").value,cap=pn($("cap").value)||0,mode=$("split").value;
+  var half=(D.regime==="yellow"||D.regime==="red"),base=half?cap/2:cap;
+  var tb=$("rows");tb.innerHTML="";var sh=$("shRows");sh.innerHTML="";
+  var liquid=D.rows.filter(function(r){return r.liquid});
+  if(!liquid.length)tb.innerHTML='<tr><td colspan="15" class="mu" style="padding:18px">Bugün likit tavan adayı yok.</td></tr>';
+  liquid.forEach(function(r,idx){
+    var each=0;if(r.rank){each=mode==="2"?(r.rank<=2?base/2:0):(r.rank===1?base:0)}
+    var m=pn(IN[r.ticker]),pl=m>0?plan(r,m,prof,each):null;
+    var b="";
+    if(r.rank&&r.rank<=2)b+='<span class="badge gr">★ ÖNERİLEN #'+r.rank+'</span>';else if(r.rank)b+='<span class="badge mu">YEDEK #'+r.rank+'</span>';
+    if(r.flagged)b+='<span class="badge rd">BRÜT TAKAS / TEK FİYAT</span>';
+    if(r.lock)b+='<span class="badge rd">AÇILIŞ KİLİDİ</span>';
+    var seri=r.streak>=3?'<span class="badge vi">'+r.streak+'. TAVAN ⚡</span>':r.streak===2?'<span class="badge am">2. TAVAN</span>':'<span class="mu">1g</span>';
+    var tr=document.createElement("tr");
+    tr.className=r.flagged?"bad":(r.rank&&r.rank<=2?"top":(r.rank?"":"dim"));
+    var gapTxt=pl?'<span class="'+(pl.g>=9.5?"rd":pl.g>=5?"am":"gr")+'">'+(pl.g>=0?"+":"")+f2(pl.g)+"%</span>":"-";
+    var gir=(pl&&pl.entry&&!r.flagged)?'<button class="btn" data-gir="'+esc(r.ticker)+'">+ Gir</button>':'<button class="btn" disabled>+ Gir</button>';
+    tr.innerHTML='<td class="num">'+(r.rank||"-")+'</td><td><span class="tk">'+esc(r.ticker)+'</span><br>'+b+'</td>'+
+     '<td class="num">'+f2(r.close)+'</td><td>'+seri+'</td><td class="num">'+f1(r.turnover_m)+'M</td>'+
+     '<td class="num">'+(r.wr==null?"-":"%"+Math.round(r.wr))+" ("+r.n+')</td><td class="num cy"><b>%'+f1(r.score)+'</b></td>'+
+     '<td class="num mu">'+f2(rt(r.close*1.095))+'</td>'+
+     '<td><input class="m" data-t="'+esc(r.ticker)+'" inputmode="decimal" placeholder="'+f2(r.close)+'" value="'+esc(IN[r.ticker]||"")+'" aria-label="'+esc(r.ticker)+' 09:55 eşleşme fiyatı"></td>'+
+     '<td class="num">'+gapTxt+'</td>'+
+     '<td class="plan">'+(pl?'<span class="tag '+pl.c+'">'+pl.k+'</span><br>'+pl.t:'<span class="mu">09:55 fiyatını yazın</span>')+'</td>'+
+     '<td class="num">'+(pl&&pl.entry?f2(pl.entry)+' → <span class="gr">'+f2(pl.tp)+'</span>':"-")+'</td>'+
+     '<td class="num rd">'+(pl&&pl.sl?f2(pl.sl):"-")+'</td><td class="num">'+(pl&&pl.lot!=null?pl.lot.toLocaleString("tr-TR"):"-")+'</td><td>'+gir+'</td>';
+    tb.appendChild(tr)});
+  D.rows.filter(function(r){return !r.liquid}).forEach(function(r){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><b>'+esc(r.ticker)+'</b></td><td class="num">'+f2(r.close)+'</td><td class="num">'+f1(r.turnover_m)+'</td><td class="num">'+(r.wr==null?"-":"%"+Math.round(r.wr))+" ("+r.n+')</td><td class="num">%'+f1(r.score)+'</td><td class="am">Sığ, yüksek kayma riski</td>';
+    sh.appendChild(tr)});
+  $("shTog").textContent="Göster / Gizle ("+(D.rows.length-liquid.length)+" hisse)"}
 
-function init(d){
-  D=d;
-  document.getElementById('meta').textContent='Veri tarihi '+d.data_date+' · üretildi '+d.generated+' (TSİ) · '+(d.scanned||'?')+' hisse tarandı';
-  document.getElementById('demo').hidden=!d.demo;
-  document.getElementById('tenha').hidden=!d.tenha;
-  var rg=REG[d.regime]||REG.unknown;
-  document.getElementById('strip').innerHTML=
-   '<div class="box"><b>Toplam tavan</b><span>'+d.total_tavan+'</span></div>'+
-   '<div class="box"><b>Likit aday</b><span>'+d.liquid_count+'</span></div>'+
-   '<div class="box"><b>Piyasa baz oranı</b><span>%'+d.base_rate.toFixed(1)+'</span></div>'+
-   '<div class="box"><b>XU100 rejimi</b><span class="'+rg[1]+'">'+rg[0]+'</span></div>';
-  render()}
+function renderJ(){
+  var tb=$("jrows");tb.innerHTML="";var bps=pn($("bps").value)||0,n=0,w=0,sum=0,pnl=0;
+  if(!J.length)tb.innerHTML='<tr><td colspan="10" class="mu" style="padding:18px">Henüz kayıt yok. Adaylar sekmesinde bir fiyat girip “+ Gir” düğmesine bas.</td></tr>';
+  J.slice().reverse().forEach(function(x){
+    var ex=pn(x.exit),net=null,tl=null;
+    if(ex>0){net=(ex/x.entry-1)*100-bps/100;tl=x.entry*(x.lot||0)*net/100;n++;if(net>0)w++;sum+=net;pnl+=tl}
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td class="num">'+esc(x.date)+'</td><td><b>'+esc(x.t)+'</b></td><td class="num">'+f2(x.entry)+'</td><td class="num">'+(x.lot||"-")+'</td><td class="num gr">'+f2(x.tp)+'</td><td class="num rd">'+f2(x.sl)+'</td>'+
+     '<td><input class="m" style="border-color:var(--ln);color:var(--ink)" data-jx="'+x.id+'" inputmode="decimal" value="'+esc(x.exit||"")+'" aria-label="Çıkış fiyatı"></td>'+
+     '<td class="num '+(net==null?"mu":net>0?"gr":"rd")+'">'+(net==null?"-":(net>0?"+":"")+f2(net)+"%")+'</td><td class="num '+(tl==null?"mu":tl>0?"gr":"rd")+'">'+(tl==null?"-":f2(tl))+'</td><td><button class="btn dg" data-jd="'+x.id+'">Sil</button></td>';
+    tb.appendChild(tr)});
+  $("jstats").innerHTML='<div class="card stat"><small>KAPANAN İŞLEM</small><div class="v">'+n+'</div><div class="s">Açık: '+(J.length-n)+'</div></div>'+
+   '<div class="card stat"><small>NET BAŞARI ORANI</small><div class="v">'+(n?"%"+Math.round(w/n*100):"-")+'</div><div class="s">Komisyon sonrası</div></div>'+
+   '<div class="card stat"><small>İŞLEM BAŞI NET ORT.</small><div class="v '+(n&&sum/n>0?"gr":"rd")+'">'+(n?(sum/n>0?"+":"")+f2(sum/n)+"%":"-")+'</div><div class="s">Hedef: +%0,50 ve üzeri</div></div>'+
+   '<div class="card stat"><small>TOPLAM NET (TL)</small><div class="v '+(pnl>0?"gr":pnl<0?"rd":"")+'">'+(n?f2(pnl):"-")+'</div><div class="s">Kapananlar toplamı</div></div>'}
 
-document.getElementById('prof').onchange=render;
-document.getElementById('cap').oninput=render;
-document.getElementById('rows').addEventListener('change',function(e){
-  var t=e.target.getAttribute('data-t');if(!t)return;inp[t]=e.target.value;save();render()});
-fetch('data.json?'+Date.now()).then(function(r){return r.json()}).then(init).catch(function(){
-  document.getElementById('meta').textContent='data.json okunamadı. Önce taramayı çalıştırın.'});
+function all(){renderChips();renderRegime();renderStats();render();renderJ()}
+
+$("cap").oninput=render;$("split").onchange=render;$("prof").onchange=render;$("bps").oninput=renderJ;
+$("rows").addEventListener("change",function(e){var t=e.target.getAttribute("data-t");if(!t)return;IN[t]=e.target.value;sv(KI,IN);render()});
+$("rows").addEventListener("click",function(e){
+  var t=e.target.getAttribute("data-gir");if(!t)return;
+  var r=D.rows.filter(function(x){return x.ticker===t})[0],prof=$("prof").value,mode=$("split").value,cap=pn($("cap").value)||0;
+  var half=(D.regime==="yellow"||D.regime==="red"),base=half?cap/2:cap,each=r.rank?(mode==="2"?(r.rank<=2?base/2:0):(r.rank===1?base:0)):0;
+  var pl=plan(r,pn(IN[t]),prof,each);if(!pl.entry)return;
+  J.push({id:Date.now(),date:D.data_date,t:t,entry:pl.entry,lot:pl.lot,tp:pl.tp,sl:pl.sl,exit:""});sv(KJ,J);renderJ();
+  e.target.textContent="Kaydedildi";e.target.disabled=true});
+$("jrows").addEventListener("change",function(e){var id=e.target.getAttribute("data-jx");if(!id)return;J.forEach(function(x){if(String(x.id)===id)x.exit=e.target.value});sv(KJ,J);renderJ()});
+$("jrows").addEventListener("click",function(e){var id=e.target.getAttribute("data-jd");if(!id)return;J=J.filter(function(x){return String(x.id)!==id});sv(KJ,J);renderJ()});
+$("shTog").onclick=function(){var w=$("shWrap");w.hidden=!w.hidden};
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});
+  ["cand","jour","rule"].forEach(function(p){$("p-"+p).hidden=(p!==b.getAttribute("data-p"))})}});
+
+fetch("data.json?"+Date.now()).then(function(r){return r.json()}).then(function(d){D=d;all()}).catch(function(){
+  $("meta").textContent="data.json okunamadı. Önce taramayı çalıştırın."});
 })();
 </script>
 </body>
