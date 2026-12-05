@@ -51,7 +51,7 @@ tr.dim td{opacity:.55}
 .tk{font-weight:700;font-size:14px}
 .badge{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:5px;margin:2px 4px 0 0;border:1px solid currentColor;white-space:nowrap}
 .m{width:96px;text-align:right;border-color:#7a5b16;color:var(--am);font-weight:600}
-.m::placeholder{color:#8a7a45}
+.m::placeholder{color:#4a5578;font-weight:400}
 .plan{font-size:12.5px;min-width:260px;max-width:380px}
 .tag{font-weight:700;font-size:12px;padding:2px 8px;border-radius:6px;border:1px solid currentColor;display:inline-block;margin-bottom:2px}
 .btn{font:600 12px inherit;font-family:inherit;cursor:pointer;color:var(--gr);background:rgba(52,211,153,.1);border:1px solid #1f6b52;border-radius:8px;padding:5px 11px}
@@ -65,6 +65,7 @@ tr.dim td{opacity:.55}
 .rule h3{margin:0 0 8px;font-size:14px}
 .rule ul{margin:0;padding-left:18px;color:#cdd8ee;font-size:13px}
 .rule li{margin:3px 0}
+.warn{color:var(--rd);font-size:10.5px;font-weight:600;margin-top:2px}
 .foot{margin-top:18px;color:var(--mut);font-size:11.5px}
 @media (max-width:640px){main{padding:10px 8px 50px}.stat .v{font-size:20px}}
 </style>
@@ -94,6 +95,7 @@ tr.dim td{opacity:.55}
 
 <div id="demo" class="banner gray" hidden>Bu sayfa örnek veri gösteriyor. İlk gerçek tarama çalışınca yerini alır.</div>
 <div id="regime"></div>
+<div id="flagbar" class="banner red" hidden></div>
 <div id="tenha" class="banner red" hidden><b>Tenha gün:</b> toplam tavan 5 veya altında. Kurala göre yarın işlem açma.</div>
 
 <section class="pane" id="p-cand">
@@ -213,15 +215,18 @@ function renderStats(){
 function render(){
   var prof=$("prof").value,cap=pn($("cap").value)||0,mode=$("split").value;
   var half=(D.regime==="yellow"||D.regime==="red"),base=half?cap/2:cap;
+  var fl=D.rows.filter(function(r){return r.flagged}).map(function(r){return r.ticker});
+  var fb=$("flagbar");fb.hidden=!fl.length;
+  if(fl.length)fb.innerHTML="<b>⚠ Brüt takas / tek fiyat uyarısı:</b> "+fl.map(esc).join(", ")+". Bu hisselerde aynı gün alıp satamazsın, <b>işlem yapma</b>. Öneri sırasından otomatik çıkarıldı.";
   var tb=$("rows");tb.innerHTML="";var sh=$("shRows");sh.innerHTML="";
   var liquid=D.rows.filter(function(r){return r.liquid});
   if(!liquid.length)tb.innerHTML='<tr><td colspan="15" class="mu" style="padding:18px">Bugün likit tavan adayı yok.</td></tr>';
   liquid.forEach(function(r,idx){
     var each=0;if(r.rank){each=mode==="2"?(r.rank<=2?base/2:0):(r.rank===1?base:0)}
-    var m=pn(IN[r.ticker]),pl=m>0?plan(r,m,prof,each):null;
+    var m=pn(IN[r.ticker]),pl=(m>0&&!r.flagged)?plan(r,m,prof,each):null;
     var b="";
     if(r.rank&&r.rank<=2)b+='<span class="badge gr">★ ÖNERİLEN #'+r.rank+'</span>';else if(r.rank)b+='<span class="badge mu">YEDEK #'+r.rank+'</span>';
-    if(r.flagged)b+='<span class="badge rd">BRÜT TAKAS / TEK FİYAT</span>';
+    if(r.flagged)b+='<span class="badge rd">BRÜT TAKAS / TEK FİYAT</span><div class="warn">Aynı gün satılamaz</div>';
     if(r.lock)b+='<span class="badge rd">AÇILIŞ KİLİDİ</span>';
     var seri=r.streak>=3?'<span class="badge vi">'+r.streak+'. TAVAN ⚡</span>':r.streak===2?'<span class="badge am">2. TAVAN</span>':'<span class="mu">1g</span>';
     var tr=document.createElement("tr");
@@ -232,15 +237,15 @@ function render(){
      '<td class="num">'+f2(r.close)+'</td><td>'+seri+'</td><td class="num">'+f1(r.turnover_m)+'M</td>'+
      '<td class="num">'+(r.wr==null?"-":"%"+Math.round(r.wr))+" ("+r.n+')</td><td class="num cy"><b>%'+f1(r.score)+'</b></td>'+
      '<td class="num mu">'+f2(rt(r.close*1.095))+'</td>'+
-     '<td><input class="m" data-t="'+esc(r.ticker)+'" inputmode="decimal" placeholder="'+f2(r.close)+'" value="'+esc(IN[r.ticker]||"")+'" aria-label="'+esc(r.ticker)+' 09:55 eşleşme fiyatı"></td>'+
+     '<td><input class="m" data-t="'+esc(r.ticker)+'"'+(r.flagged?' disabled':'')+' inputmode="decimal" placeholder="'+f2(r.close)+'" value="'+esc(IN[r.ticker]||"")+'" aria-label="'+esc(r.ticker)+' 09:55 eşleşme fiyatı"></td>'+
      '<td class="num">'+gapTxt+'</td>'+
-     '<td class="plan">'+(pl?'<span class="tag '+pl.c+'">'+pl.k+'</span><br>'+pl.t:'<span class="mu">09:55 fiyatını yazın</span>')+'</td>'+
+     '<td class="plan">'+(r.flagged?'<span class="tag rd">⚠ İŞLEM YAPMA</span><br><span class="rd">Brüt takas / tek fiyat tedbirli: aynı gün satılamaz.</span>':(pl?'<span class="tag '+pl.c+'">'+pl.k+'</span><br>'+pl.t:'<span class="mu">09:55 fiyatını yazın</span>'))+'</td>'+
      '<td class="num">'+(pl&&pl.entry?f2(pl.entry)+' → <span class="gr">'+f2(pl.tp)+'</span>':"-")+'</td>'+
      '<td class="num rd">'+(pl&&pl.sl?f2(pl.sl):"-")+'</td><td class="num">'+(pl&&pl.lot!=null?pl.lot.toLocaleString("tr-TR"):"-")+'</td><td>'+gir+'</td>';
     tb.appendChild(tr)});
   D.rows.filter(function(r){return !r.liquid}).forEach(function(r){
     var tr=document.createElement("tr");
-    tr.innerHTML='<td><b>'+esc(r.ticker)+'</b></td><td class="num">'+f2(r.close)+'</td><td class="num">'+f1(r.turnover_m)+'</td><td class="num">'+(r.wr==null?"-":"%"+Math.round(r.wr))+" ("+r.n+')</td><td class="num">%'+f1(r.score)+'</td><td class="am">Sığ, yüksek kayma riski</td>';
+    tr.innerHTML='<td><b>'+esc(r.ticker)+'</b></td><td class="num">'+f2(r.close)+'</td><td class="num">'+f1(r.turnover_m)+'</td><td class="num">'+(r.wr==null?"-":"%"+Math.round(r.wr))+" ("+r.n+')</td><td class="num">%'+f1(r.score)+'</td><td class="'+(r.flagged?"rd":"am")+'">'+(r.flagged?"Brüt takas / tek fiyat: aynı gün satılamaz":"Sığ, yüksek kayma riski")+'</td>';
     sh.appendChild(tr)});
   $("shTog").textContent="Göster / Gizle ("+(D.rows.length-liquid.length)+" hisse)"}
 
