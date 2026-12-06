@@ -12,10 +12,11 @@ body{margin:0;color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,-apple-system,
 background:radial-gradient(1100px 560px at 8% -10%,rgba(76,201,240,.16),transparent 60%),radial-gradient(900px 520px at 100% 0,rgba(177,151,252,.14),transparent 55%),radial-gradient(1000px 600px at 50% 120%,rgba(61,220,151,.10),transparent 60%),var(--bg);min-height:100vh}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(120,150,210,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,150,210,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(#000,transparent 70%);-webkit-mask-image:linear-gradient(#000,transparent 70%)}
 main{position:relative;max-width:1320px;margin:0 auto;padding:16px 14px 60px}
-.card{background:linear-gradient(180deg,rgba(19,31,56,.82),rgba(11,19,37,.82));border:1px solid var(--ln);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.045);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.card{background:linear-gradient(180deg,rgba(16,26,48,.70),rgba(9,16,32,.74));border:1px solid var(--ln);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.045);}
 .head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:16px 20px;margin-bottom:12px}
 .brand{display:flex;gap:14px;align-items:center}
-.logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font:900 22px/1 "Segoe UI",system-ui,sans-serif;color:#05101f;background:linear-gradient(135deg,var(--cy),var(--vi));box-shadow:0 0 24px rgba(76,201,240,.35)}
+.logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font:900 22px/1 "Segoe UI",system-ui,sans-serif;color:#05101f;background:linear-gradient(0deg,#ff3b12,#ff9a1c 55%,#ffe14d);box-shadow:0 0 26px rgba(255,120,30,.55)}
+.avci{font:900 12px/1 "Impact","Arial Black",system-ui,sans-serif;letter-spacing:.42em;margin:0 0 5px;background:linear-gradient(90deg,#ff3b12,#ffb21c 55%,#ffe14d);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 8px rgba(255,120,30,.6))}
 h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.2px}
 .sub{color:var(--mut);font-size:12px;margin-top:2px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -23,7 +24,7 @@ h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.2px}
 .cy{color:var(--cy)}.gr{color:var(--gr)}.rd{color:var(--rd)}.am{color:var(--am)}.vi{color:var(--vi)}.mu{color:var(--mut)}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:middle;animation:pl 1.8s ease-in-out infinite}
 @keyframes pl{0%,100%{opacity:1}50%{opacity:.3}}
-@media (prefers-reduced-motion:reduce){.dot{animation:none}*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.dot,.wm{animation:none}*{transition:none!important}}
 .ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:end;padding:12px 20px;margin-bottom:12px}
 label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.3px}
 input,select{font:inherit;font-size:13px;color:var(--ink);background:#09111f;border:1px solid #22345a;border-radius:9px;padding:7px 10px;transition:border-color .15s,box-shadow .15s}
@@ -39,7 +40,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:none;borde
 .banner.green{border-color:#1f6b52;background:linear-gradient(180deg,rgba(15,50,40,.85),rgba(11,32,28,.85));color:#b6f5d8}
 .banner.gray{border-color:var(--ln);background:rgba(13,23,48,.8);color:var(--mut)}
 .banner b{color:#fff}
-.wm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding-left:.14em;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:0;font:900 clamp(100px,25vw,400px)/1 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;letter-spacing:.14em;color:rgba(150,185,245,.10);-webkit-text-stroke:2px rgba(150,185,245,.09);text-shadow:0 0 80px rgba(76,201,240,.08)}
+.wm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding-left:.12em;pointer-events:none;user-select:none;-webkit-user-select:none;z-index:0;font:900 clamp(110px,28vw,440px)/1 "Impact","Arial Black","Segoe UI",system-ui,sans-serif;letter-spacing:.10em;background:linear-gradient(0deg,#ff2410 0%,#ff5a0f 28%,#ffa31a 58%,#ffe14d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;opacity:.55;filter:url(#flame) drop-shadow(0 0 22px rgba(255,120,30,.65)) drop-shadow(0 0 60px rgba(255,60,20,.45));animation:flick 3.2s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:.55}18%{opacity:.62}37%{opacity:.48}58%{opacity:.60}79%{opacity:.51}}
+.ember{position:fixed;left:0;right:0;bottom:0;height:38vh;pointer-events:none;z-index:0;background:radial-gradient(60% 100% at 50% 100%,rgba(255,96,24,.20),rgba(255,60,20,.06) 55%,transparent 75%)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px}
 .stat{padding:13px 16px;position:relative;overflow:hidden}
 .stat::before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:linear-gradient(90deg,var(--cy),transparent)}
@@ -129,10 +132,13 @@ tr.dim td{opacity:.55}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="flame" x="-5%" y="-10%" width="110%" height="125%"><feTurbulence id="flt" type="fractalNoise" baseFrequency="0.011 0.035" numOctaves="2" seed="7" result="n"><animate id="fan" attributeName="baseFrequency" dur="7s" values="0.011 0.035;0.015 0.045;0.011 0.035" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<div class="ember" aria-hidden="true"></div>
 <div class="wm" aria-hidden="true">AVCI</div>
 <main>
 <header class="card head">
   <div class="brand"><div class="logo" aria-hidden="true">A</div><div>
+    <div class="avci">AVCI</div>
     <h1>BIST Tavan Momentum Masası <span class="cy">v2</span></h1>
     <div class="sub" id="meta">Yükleniyor…</div>
   </div></div>
@@ -383,6 +389,7 @@ document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){
   document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});
   ["cand","jour","rule"].forEach(function(p){$("p-"+p).hidden=(p!==b.getAttribute("data-p"))})}});
 
+try{if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches){var fa=$("fan");if(fa&&fa.parentNode)fa.parentNode.removeChild(fa)}}catch(e){}
 fetch("data.json?"+Date.now()).then(function(r){return r.json()}).then(function(d){D=d;all()}).catch(function(){
   $("meta").textContent="data.json okunamadı. Önce taramayı çalıştırın."});
 })();
