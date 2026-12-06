@@ -25,7 +25,7 @@ def read_list(name):
             out.append(s.replace(".IS", ""))
     return out
 
-def download(tickers, period="2y"):
+def download(tickers, period="5y"):
     import yfinance as yf
     frames = {}
     for i in range(0, len(tickers), 100):
@@ -109,6 +109,29 @@ def summarize(hist, base):
                       hl60=sc(60), hl120=sc(120))
     return st
 
+def total4(df, last_date, days=1461):
+    """Son ~4 yildaki tum tavanlar: duz basari ozeti."""
+    tv, _ = tavan_flags(df)
+    o, h, c = df["Open"].values, df["High"].values, df["Close"].values
+    idx = df.index
+    n_tv = win = tot = acan = 0
+    mx = []
+    for i in np.where(tv)[0]:
+        if i + 1 >= len(df):
+            continue
+        age = (last_date - idx[i + 1]).days
+        if age < 0 or age > days:
+            continue
+        n_tv += 1
+        if (o[i + 1] / c[i] - 1) * 100 >= GAP_LIMIT:
+            acan += 1
+            continue
+        tot += 1
+        win += int(h[i + 1] >= o[i + 1] * 1.03)
+        mx.append((h[i + 1] / o[i + 1] - 1) * 100)
+    return dict(win=win, tot=tot, acan=acan, tavan=n_tv,
+                avgmax=round(float(np.mean(mx)), 1) if mx else None)
+
 def regime(xu):
     if xu is None or len(xu) < 50:
         return "unknown"
@@ -151,7 +174,9 @@ def build(frames, flagged, xu=None):
         o, l, c = df["Open"].iloc[-1], df["Low"].iloc[-1], df["Close"].iloc[-1]
         lock = bool(o >= c * 0.998 and l >= c * 0.998)
         hist = history(df, data_date)
-        rows.append(dict(ticker=t, hist=hist, stats=summarize(hist, base), close=round(float(c), 2), pct=round(float(pct[-1]), 2),
+        stats = summarize(hist, base)
+        stats["t4"] = total4(df, data_date)
+        rows.append(dict(ticker=t, hist=hist, stats=stats, close=round(float(c), 2), pct=round(float(pct[-1]), 2),
                          score=round(score * 100, 1), n=n,
                          wr=None if wr is None else round(wr * 100, 1),
                          turnover_m=round(turnover / 1e6, 1), liquid=turnover >= MIN_TURNOVER,
