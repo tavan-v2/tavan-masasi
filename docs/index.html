@@ -67,6 +67,34 @@ tr.dim td{opacity:.55}
 .rule ul{margin:0;padding-left:18px;color:#cdd8ee;font-size:13px}
 .rule li{margin:3px 0}
 .warn{color:var(--rd);font-size:10.5px;font-weight:600;margin-top:2px}
+.tkb{background:none;border:0;color:var(--ink);font:700 14px inherit;font-family:inherit;padding:0;cursor:pointer;text-align:left}
+.tkb:hover{color:var(--cy)}
+.tkb .ic{opacity:.6;font-size:11px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(3,6,14,.72);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow-y:auto}
+.ov[hidden]{display:none}
+.mod{width:100%;max-width:1040px;background:linear-gradient(180deg,#101c3a,#0b1530);border:1px solid #2a3d68;border-radius:14px;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.mh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.mh h2{margin:0;font-size:17px}
+.msub{color:var(--mut);font-size:12.5px;margin:4px 0 12px}
+.mbx{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.mb{border:1px solid var(--ln);border-radius:10px;padding:10px 12px;background:rgba(8,14,30,.5)}
+.mb.hi{border-color:#2b6f95;background:rgba(56,189,248,.07)}
+.mb small{display:block;color:var(--mut);font-size:10.5px;font-weight:700;letter-spacing:.3px}
+.mb .v{font-size:19px;font-weight:700;margin-top:2px}
+.mb .s{color:var(--mut);font-size:11px;margin-top:2px}
+.how{border:1px solid #1e5a78;border-left:4px solid var(--cy);background:rgba(56,189,248,.06);border-radius:8px;padding:10px 14px;font-size:12.5px;margin-bottom:12px;color:#cfe0f5}
+.how code{display:block;margin-top:6px;font:12px ui-monospace,Consolas,monospace;color:#e7edf9;white-space:normal}
+.fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:4px 0 8px}
+.fch{display:flex;gap:6px;flex-wrap:wrap}
+.fc{font:600 12px inherit;font-family:inherit;color:var(--mut);background:none;border:1px solid var(--ln);border-radius:999px;padding:3px 12px;cursor:pointer}
+.fc[aria-pressed="true"]{color:var(--cy);border-color:var(--cy);background:rgba(56,189,248,.1)}
+.hs{max-height:46vh;overflow:auto;border:1px solid var(--ln);border-radius:10px}
+.hs table{min-width:760px}
+.hs th{position:sticky;top:0;background:#0b1530}
+.sub2{display:block;font-size:11px}
+.res{font-size:11px;font-weight:700;padding:2px 9px;border-radius:6px;border:1px solid currentColor;white-space:nowrap}
+.wbar{display:inline-block;width:46px;height:5px;border-radius:3px;background:#1d2c4f;vertical-align:middle;margin-right:6px;overflow:hidden}
+.wbar i{display:block;height:100%;background:var(--cy)}
 .foot{margin-top:18px;color:var(--mut);font-size:11.5px}
 @media (max-width:640px){main{padding:10px 8px 50px}.stat .v{font-size:20px}}
 </style>
@@ -158,6 +186,7 @@ tr.dim td{opacity:.55}
   </div>
 </section>
 
+<div class="ov" id="ov" hidden><div class="mod" id="mod" role="dialog" aria-modal="true" aria-labelledby="mt"></div></div>
 <p class="foot">Skor: son 365 gün, üstel zaman ağırlığı (yarı ömür 75 gün), Bayesian m=3. Başarı: ertesi gün açılıştan +%3 görme. Yatırım tavsiyesi değildir.</p>
 </main>
 
@@ -235,7 +264,7 @@ function render(){
     tr.className=r.flagged?"bad":(r.rank&&r.rank<=2?"top":(r.rank?"":"dim"));
     var gapTxt=pl?'<span class="'+(pl.g>=9.5?"rd":pl.g>=5?"am":"gr")+'">'+(pl.g>=0?"+":"")+f2(pl.g)+"%</span>":"-";
     var gir=(pl&&pl.entry&&!r.flagged)?'<button class="btn" data-gir="'+esc(r.ticker)+'">+ Gir</button>':'<button class="btn" disabled>+ Gir</button>';
-    tr.innerHTML='<td class="num">'+(r.rank||"-")+'</td><td><span class="tk">'+esc(r.ticker)+'</span><br>'+b+'</td>'+
+    tr.innerHTML='<td class="num">'+(r.rank||"-")+'</td><td><button class="tkb" data-x="'+esc(r.ticker)+'" title="Skor röntgeni ve geçmiş tavan karnesi">'+esc(r.ticker)+' <span class="ic">🔍</span></button><br>'+b+'</td>'+
      '<td class="num">'+f2(r.close)+'</td><td>'+seri+'</td><td class="num">'+f1(r.turnover_m)+'M</td>'+
      '<td class="num">'+(r.wr==null?"-":"%"+Math.round(r.wr))+" ("+r.n+')</td><td class="num cy"><b>%'+f1(r.score)+'</b></td>'+
      '<td class="num mu">'+f2(rt(r.close*1.095))+'</td>'+
@@ -247,7 +276,7 @@ function render(){
     tb.appendChild(tr)});
   D.rows.filter(function(r){return !r.liquid}).forEach(function(r){
     var tr=document.createElement("tr");
-    tr.innerHTML='<td><b>'+esc(r.ticker)+'</b></td><td class="num">'+f2(r.close)+'</td><td class="num">'+f1(r.turnover_m)+'</td><td class="num">'+(r.wr==null?"-":"%"+Math.round(r.wr))+" ("+r.n+')</td><td class="num">%'+f1(r.score)+'</td><td class="'+(r.flagged?"rd":"am")+'">'+(r.flagged?"Brüt takas / tek fiyat: aynı gün satılamaz":"Sığ, yüksek kayma riski")+'</td>';
+    tr.innerHTML='<td><button class="tkb" data-x="'+esc(r.ticker)+'">'+esc(r.ticker)+' <span class="ic">🔍</span></button></td><td class="num">'+f2(r.close)+'</td><td class="num">'+f1(r.turnover_m)+'</td><td class="num">'+(r.wr==null?"-":"%"+Math.round(r.wr))+" ("+r.n+')</td><td class="num">%'+f1(r.score)+'</td><td class="'+(r.flagged?"rd":"am")+'">'+(r.flagged?"Brüt takas / tek fiyat: aynı gün satılamaz":"Sığ, yüksek kayma riski")+'</td>';
     sh.appendChild(tr)});
   $("shTog").textContent="Göster / Gizle ("+(D.rows.length-liquid.length)+" hisse)"}
 
@@ -267,6 +296,45 @@ function renderJ(){
    '<div class="card stat"><small>İŞLEM BAŞI NET ORT.</small><div class="v '+(n&&sum/n>0?"gr":"rd")+'">'+(n?(sum/n>0?"+":"")+f2(sum/n)+"%":"-")+'</div><div class="s">Hedef: +%0,50 ve üzeri</div></div>'+
    '<div class="card stat"><small>TOPLAM NET (TL)</small><div class="v '+(pnl>0?"gr":pnl<0?"rd":"")+'">'+(n?f2(pnl):"-")+'</div><div class="s">Kapananlar toplamı</div></div>'}
 
+function dd(iso){var a=iso.split("-");return a[2]+"."+a[1]+"."+a[0].slice(2)}
+function sg(x){return (x>0?"+":"")+f2(x)}
+var XF="all",XR=null;
+function openX(t){
+  XR=D.rows.filter(function(r){return r.ticker===t})[0];if(!XR)return;XF="all";drawX();
+  $("ov").hidden=false;document.body.style.overflow="hidden";var c=$("xc");if(c)c.focus()}
+function closeX(){$("ov").hidden=true;document.body.style.overflow=""}
+function drawX(){
+  var r=XR,h=r.hist||[],st=r.stats,m=$("mod");
+  var head='<div class="mh"><div><h2 id="mt">🔍 '+esc(r.ticker)+' · Skor Röntgeni &amp; Geçmiş Tavan Karnesi</h2>'+
+    '<div class="msub">T Günü: <b>'+esc(D.data_date)+'</b> · Kapanış: <b>'+f2(r.close)+' TL</b> · Seri: <b>'+r.streak+'g</b> · 20G Hacim: <b>'+f1(r.turnover_m)+'M TL</b>'+(r.flagged?' · <span class="rd">Brüt takas / tek fiyat</span>':'')+'</div></div>'+
+    '<button class="btn sec" id="xc">✕ Kapat</button></div>';
+  if(!st||!h.length){m.innerHTML=head+'<p class="mu">Bu hisse için geçmiş tavan verisi henüz yok. Bir sonraki taramadan sonra burada görünecek.</p>';return}
+  function bx(lbl,w){var pc=w.tot?Math.round(w.win/w.tot*100):0;
+    return '<div class="mb"><small>'+lbl+'</small><div class="v '+(w.tot&&pc>=70?"gr":w.tot&&pc>=55?"am":"rd")+'">'+w.win+' / '+w.tot+' <span style="font-size:13px">(%'+(w.tot?pc:"-")+')</span></div><div class="s">Tavan açan: '+w.acan+' · Ort. max: '+(w.avgmax==null?"-":"%"+f1(w.avgmax))+'</div></div>'}
+  var c=st.calc,num=(c.ss+c.m*c.base/100),den=(c.sw+c.m);
+  var boxes='<div class="mbx">'+bx("DÜZ SON 2 AY (60G)",st.w60)+bx("DÜZ SON 6 AY (180G)",st.w180)+bx("DÜZ SON 1 YIL (365G)",st.w365)+
+    '<div class="mb hi"><small>★ ÜSTEL AĞIRLIKLI (HL=75G) · ANA SKOR</small><div class="v cy">%'+f2(r.score)+'</div><div class="s">Ağır. '+f2(c.ss)+' / '+f2(c.sw)+' · HL60: %'+f1(c.hl60)+' · HL120: %'+f1(c.hl120)+'</div></div>'+(st.t4&&st.t4.tot?'<div class="mb"><small>SON 4 YIL TOPLAM</small><div class="v '+(st.t4.win/st.t4.tot>=.7?"gr":st.t4.win/st.t4.tot>=.55?"am":"rd")+'">'+st.t4.win+' / '+st.t4.tot+' <span style="font-size:13px">(%'+f1(st.t4.win/st.t4.tot*100)+')</span></div><div class="s">Tavan: '+st.t4.tavan+' · Tavan açan: '+st.t4.acan+' · Ort. max: '+(st.t4.avgmax==null?"-":"%"+f1(st.t4.avgmax))+'</div></div>':'')+'</div>';
+  var how='<div class="how"><b>Skor nasıl hesaplandı?</b> Son 1 yıldaki alınabilir tavanlarda yakın günlere daha yüksek ağırlık verilir (75 günde yarılanır). Az verili hisseleri dengelemek için '+c.m+' adet piyasa baz puanı (%'+f1(c.base)+') eklenir:'+
+    '<code>('+f2(c.ss)+' ağırlıklı başarı + '+f2(c.m*c.base/100)+' baz puan) ÷ ('+f2(c.sw)+' ağırlıklı gün + '+c.m+') = '+f2(num)+' ÷ '+f2(den)+' = %'+f2(num/den*100)+'</code></div>';
+  var nOk=h.filter(function(e){return !e.skip&&e.ok}).length,nNo=h.filter(function(e){return !e.skip&&!e.ok}).length,nSk=h.filter(function(e){return e.skip}).length;
+  function chip(k,l,n){return '<button class="fc" data-f="'+k+'" aria-pressed="'+(XF===k)+'">'+l+' ('+n+')</button>'}
+  var fl='<div class="fl"><b>Son 1 yıldaki tüm tavanlar ('+h.length+' olay), en yeniden eskiye</b><div class="fch">'+chip("all","Tümü",h.length)+chip("ok","✓ Tuttu",nOk)+chip("no","✗ Tutmadı",nNo)+(nSk?chip("sk","Tavan açtı (pas)",nSk):"")+'</div></div>'+
+    '<div class="msub" style="margin:0 0 8px">Not: <b>Açılış %</b> dünkü tavan kapanışına göredir; <b>gün içi max %</b> ve <b>gün sonu %</b> açılışa göredir. Açılış, 09:55 eşleşme fiyatının günlük veriden yaklaşığıdır. “Tuttu”: gün içinde açılıştan en az +%3 görüldü.</div>';
+  var rows=h.filter(function(e){return XF==="all"||(XF==="ok"&&!e.skip&&e.ok)||(XF==="no"&&!e.skip&&!e.ok)||(XF==="sk"&&e.skip)}).map(function(e){
+    var res=e.skip?'<span class="res am">Tavan açtı (pas)</span>':e.ok?'<span class="res gr">✓ Tuttu</span>':'<span class="res rd">✗ Tutmadı</span>';
+    return '<tr><td class="num"><b>'+dd(e.d)+'</b> → '+dd(e.n)+'<span class="sub2 mu">'+e.age+' gün önce</span></td>'+
+      '<td class="num"><b>'+f2(e.tc)+'</b></td>'+
+      '<td class="num"><b>'+f2(e.o)+'</b><span class="sub2 '+(e.gap>=0?"gr":"rd")+'">'+sg(e.gap)+'%</span></td>'+
+      '<td class="num"><span class="'+(e.ok?"gr":"")+'"><b>'+f2(e.h)+'</b></span><span class="sub2 '+(e.hp>=3?"gr":"mu")+'">'+sg(e.hp)+'%</span></td>'+
+      '<td class="num"><b>'+f2(e.c)+'</b><span class="sub2 '+(e.cp>=0?"gr":"rd")+'">'+sg(e.cp)+'%</span></td>'+
+      '<td>'+res+'</td><td class="num"><span class="wbar"><i style="width:'+e.w+'%"></i></span>%'+e.w+'</td></tr>'}).join("");
+  var tbl='<div class="hs"><table><thead><tr><th>TAVAN → ERTESİ</th><th>T KAPANIŞ (TL)</th><th>AÇILIŞ (TL / %)</th><th>GÜN İÇİ MAX (TL / %)</th><th>GÜN SONU (TL / %)</th><th>SONUÇ (+%3)</th><th>AĞIRLIK</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7" class="mu" style="padding:14px">Bu filtrede olay yok.</td></tr>')+'</tbody></table></div>';
+  m.innerHTML=head+boxes+how+fl+tbl}
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest("[data-x]"):null;if(t){openX(t.getAttribute("data-x"));return}
+  if(e.target.id==="xc"||e.target.id==="ov"){closeX();return}
+  var f=e.target.getAttribute&&e.target.getAttribute("data-f");if(f){XF=f;drawX()}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("ov").hidden)closeX()});
 function all(){renderChips();renderRegime();renderStats();render();renderJ()}
 
 $("cap").oninput=render;$("split").onchange=render;$("prof").onchange=render;$("bps").oninput=renderJ;
